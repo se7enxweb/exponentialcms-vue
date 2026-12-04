@@ -9,6 +9,52 @@ dependencies.
 
 > Status: 1.0.0, not published yet. Peers: `vue` 3.4 or later, `@exponentialcms/client`, `@exponentialcms/richtext`.
 
+## 5-minute Hello World
+
+Exponential 6 with Velocity in a container, a React or Vue app on Vite, a typed query on the page:
+
+```sh
+# 1. Exponential 6 (Velocity, SQLite) in Docker, the GraphQL API switched on; prints the .env lines
+npx github:se7enxweb/create-exponentialcms server
+
+# 2. The app (--framework react or vue); --sdk-source github until the packages are on npm
+npx github:se7enxweb/create-exponentialcms my-site --sdk-source github --framework vue --url http://localhost:8080 --siteaccess site --yes
+
+# 3. Run it, then open http://localhost:5173
+cd my-site && npm install && npm run dev
+```
+
+The page shows the name of the site's front page and the content below it. The whole walk-through, React and Vue side
+by side, with troubleshooting: [create-exponentialcms getting started](https://github.com/se7enxweb/create-exponentialcms/blob/main/docs/getting-started.md).
+
+The app's `src/App.vue`, the typed query in about ten lines:
+
+```vue
+<!-- src/App.vue -->
+<script setup lang="ts">
+import { computed } from 'vue';
+import { gql } from '@exponentialcms/client';
+import { useExponentialQuery } from '@exponentialcms/vue';
+
+type Item = { id: number; name: string };
+const Home = gql<{ node: (Item & { children: { nodes: Item[] } }) | null }, { alias: string }>`
+  query Home($alias: String) { node(urlAlias: $alias) { id name children { nodes { id name } } } }`;
+
+const { data, pending, error } = useExponentialQuery(Home, { alias: '' });
+const page = computed(() => data.value?.node);
+const problem = computed(() => (error.value instanceof Error ? error.value.message : 'not found'));
+</script>
+
+<template>
+  <p v-if="pending && !data">Loading</p>
+  <p v-else-if="error || !page">Could not load the page: {{ problem }}</p>
+  <main v-else>
+    <h1>{{ page.name }}</h1>
+    <ul><li v-for="child in page.children.nodes" :key="child.id">{{ child.name }}</li></ul>
+  </main>
+</template>
+```
+
 ```sh
 npm install vue @exponentialcms/client @exponentialcms/richtext @exponentialcms/vue
 ```
