@@ -1,5 +1,7 @@
 # @exponentialcms/vue
 
+[![CI](https://github.com/se7enxweb/exponentialcms-vue/actions/workflows/ci.yml/badge.svg)](https://github.com/se7enxweb/exponentialcms-vue/actions/workflows/ci.yml) [![Live integration](https://github.com/se7enxweb/exponentialcms-vue/actions/workflows/live.yml/badge.svg)](https://github.com/se7enxweb/exponentialcms-vue/actions/workflows/live.yml)
+
 Vue 3 integration for the [Exponential CMS](https://github.com/se7enxweb/exponential): a plugin that gives the client
 to the app, a query composable that follows reactive variables, aborts the request before and drops stale answers,
 and rich text and image components built with render functions. TypeScript, ESM and CommonJS, Node 20+, no runtime
