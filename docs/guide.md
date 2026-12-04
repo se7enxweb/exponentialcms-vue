@@ -37,7 +37,8 @@ const { data, error, pending, cacheTags, refresh } = useExponentialQuery<{ node:
   newer request started is dropped: `data` always belongs to the latest variables.
 - `data` keeps the last answer while the next one loads; show `pending` as you like.
 - `error` holds the error of the latest request (an `ExponentialError` of the client: `kind`, `status`, `requestId`).
-- `enabled` (a ref or getter) holds the request back, for example until a route parameter exists.
+- `enabled` (a ref or getter) holds the request back, for example until a route parameter exists. Turning it false
+  aborts the request on its way and drops its answer; `refresh()` sends nothing while it is false.
 - `refresh()` sends the query again; it returns a promise of the answer.
 - Inside a component the request is aborted when the component unmounts. Outside one, run the composable in an
   `effectScope()` and stop the scope when you are done.

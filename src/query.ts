@@ -26,7 +26,7 @@ export interface ExponentialQuery<TData> {
   pending: Ref<boolean>;
   /** The purge tags of the latest answer (ClientResult.cacheTags). */
   cacheTags: ShallowRef<string[]>;
-  /** Sends the query again with the current variables. */
+  /** Sends the query again with the current variables (nothing while enabled is false). */
   refresh(): Promise<void>;
   /** Waits for the request on its way (none: resolves at once); for an await in setup() with SSR. */
   ready(): Promise<void>;
@@ -86,22 +86,28 @@ export function useExponentialQuery<TData = unknown, TVariables extends Record<s
     return current;
   };
 
+  // aborts the request on its way and drops its answer
+  const stop = (): void => {
+    sequence++;
+    controller?.abort();
+    controller = null;
+    pending.value = false;
+    current = Promise.resolve();
+  };
+
   const enabled = (): boolean => (options.enabled === undefined ? true : Boolean(toValue(options.enabled)));
   // JSON of the variables: reading every property makes the watcher deep, and the same values are not sent twice
   const key = (): string => `${enabled() ? '1' : '0'}${JSON.stringify(toValue(variables) ?? null)}`;
   watch(key, () => {
     if (enabled()) {
       void run(toValue(variables));
+    } else {
+      stop();
     }
   }, { immediate: true });
 
   if (getCurrentInstance() || getCurrentScope()) {
-    onScopeDispose(() => {
-      sequence++;
-      controller?.abort();
-      controller = null;
-      pending.value = false;
-    });
+    onScopeDispose(stop);
   }
 
   return {
@@ -109,7 +115,7 @@ export function useExponentialQuery<TData = unknown, TVariables extends Record<s
     error,
     pending,
     cacheTags,
-    refresh: () => run(toValue(variables)),
+    refresh: () => (enabled() ? run(toValue(variables)) : Promise.resolve()),
     ready: () => current,
   };
 }

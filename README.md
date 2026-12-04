@@ -55,7 +55,7 @@ const { data, pending, error } = useExponentialQuery<{ node: Page | null }>(
 | `useExponentialClient()` | the provided client; throws when there is none |
 | `EXPONENTIAL_CLIENT` | the injection key, for a test or a framework plugin that provides the client itself |
 | `useExponentialQuery(document, variables?, options?)` | `{ data, error, pending, cacheTags, refresh, ready }` refs; runs again when the variables (ref, reactive object or getter) change; options `client`, `enabled`, `requestOptions` |
-| `<ExpRichText>` | a rich text as VNodes: props `xml` or `document`, `resolveLink`, `link`, `embed`, `custom`, `headingOffset`, `tag` |
+| `<ExpRichText>` | a rich text as VNodes: props `xml` or `document`, `resolveLink`, `link`, `embed`, `custom`, `headingOffset` (headings stay h1 to h6), `tag` (one of div, article, section, main, aside, span) |
 | `richTextNodes(document, renderers)` | the same VNodes for a render function of yours |
 | `<ExpImage>` | an `<img>` of one image alias with width, height and a srcset: props `image`, `alias`, `srcSetAliases`, `sizes`, `alt`, `loading` |
 

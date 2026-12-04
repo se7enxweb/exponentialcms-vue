@@ -221,3 +221,39 @@ test('ExpImage renders a safe <img> with a srcset, and nothing for an unsafe or 
   assert.equal(await renderToString(h(ExpImage, { image: IMAGE, alias: 'none' })), '<!---->');
   assert.match(await renderToString(h(ExpImage, { image: { variations: IMAGE.variations }, alias: 'small', alt: 'fallback' })), /alt="fallback"/);
 });
+
+test('enabled turning false aborts the request on its way, drops its answer, and refresh() waits for it', async () => {
+  const { client, calls } = manualClient();
+  const enabled = ref(true);
+  const scope = effectScope();
+  const q = scope.run(() => useExponentialQuery('q', { id: 1 }, { client, enabled }));
+  assert.ok(q);
+  await settle();
+  assert.equal(calls.length, 1);
+  enabled.value = false;
+  await settle();
+  assert.equal(calls[0]?.signal?.aborted, true, 'turning it off aborts');
+  assert.equal(q.pending.value, false);
+  calls[0]?.resolve({ late: true });
+  await settle();
+  assert.equal(q.data.value, undefined, 'the answer from before is dropped');
+  await q.refresh();
+  assert.equal(calls.length, 1, 'refresh() sends nothing while disabled');
+  enabled.value = true;
+  await settle();
+  assert.equal(calls.length, 2);
+  scope.stop();
+});
+
+test('ExpRichText wraps only in allowed elements and keeps headings h1 to h6', async () => {
+  const xml = '<section><section><header>T</header><paragraph>x</paragraph></section></section>';
+  for (const tag of ['script', 'iframe', 'a', 'svg']) {
+    assert.doesNotMatch(await renderToString(h(ExpRichText, { xml, tag })), new RegExp(`<${tag}`), `${tag} is not a wrapper`);
+  }
+  assert.match(await renderToString(h(ExpRichText, { xml, tag: 'section' })), /^<section><h1>/);
+  assert.match(await renderToString(h(ExpRichText, { xml, headingOffset: Number.NaN })), /<h1>T<\/h1>/);
+  assert.match(await renderToString(h(ExpRichText, { xml, headingOffset: Number.POSITIVE_INFINITY })), /<h1>T<\/h1>/);
+  assert.match(await renderToString(h(ExpRichText, { xml, headingOffset: 99 })), /<h6>T<\/h6>/);
+  assert.match(await renderToString(h(ExpRichText, { xml, headingOffset: -9 })), /<h1>T<\/h1>/);
+  assert.match(await renderToString(h(ExpRichText, { xml, headingOffset: 1.7 })), /<h2>T<\/h2>/);
+});

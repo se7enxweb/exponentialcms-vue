@@ -26,6 +26,8 @@ export interface RichTextRenderers {
   headingOffset?: number;
 }
 
+/** The elements the tag prop may wrap the blocks in. */
+const WRAPPERS = new Set(['div', 'article', 'section', 'main', 'aside', 'span']);
 const ALIGN = /^(left|right|center|justify)$/;
 
 function inline(nodes: Inline[], r: RichTextRenderers): VNodeChild[] {
@@ -73,7 +75,8 @@ function blocks(nodes: Block[], r: RichTextRenderers): VNodeChild[] {
       case 'paragraph':
         return h('p', node.align && ALIGN.test(node.align) ? { class: `text-${node.align}` } : null, inline(node.children, r));
       case 'heading': {
-        const level = Math.min(6, Math.max(1, node.level + (r.headingOffset ?? 0)));
+        const offset = typeof r.headingOffset === 'number' && Number.isFinite(r.headingOffset) ? Math.trunc(r.headingOffset) : 0;
+        const level = Math.min(6, Math.max(1, node.level + offset));
         return h(`h${level}`, { id: node.anchor }, inline(node.children, r));
       }
       case 'list':
@@ -111,7 +114,7 @@ export function richTextNodes(document: RichTextDocument, renderers: RichTextRen
  *
  *   <ExpRichText :xml="node.body.xml" :resolve-link="(l) => (l.nodeId ? `/node/${l.nodeId}` : undefined)" />
  *
- * Give `xml` (the field xml of RichText) or `document` (a tree of parseRichText()); `tag` wraps the blocks in an
+ * Give `xml` (the field xml of RichText) or `document` (a tree of parseRichText()); `tag` (div, article, section, main, aside or span) wraps the blocks in an
  * element (default: none, a fragment).
  */
 export const ExpRichText = defineComponent({
@@ -135,7 +138,7 @@ export const ExpRichText = defineComponent({
       if (props.embed) renderers.embed = props.embed;
       if (props.custom) renderers.custom = props.custom;
       const children = richTextNodes(document, renderers);
-      return props.tag && /^[a-z][a-z0-9-]*$/.test(props.tag) ? h(props.tag, children) : h(Fragment, children);
+      return props.tag && WRAPPERS.has(props.tag) ? h(props.tag, children) : h(Fragment, children);
     };
   },
 });
