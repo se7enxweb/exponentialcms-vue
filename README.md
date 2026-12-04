@@ -1,6 +1,6 @@
 # @exponentialcms/vue
 
-[![CI](https://github.com/se7enxweb/exponentialcms-vue/actions/workflows/ci.yml/badge.svg)](https://github.com/se7enxweb/exponentialcms-vue/actions/workflows/ci.yml) [![Live integration](https://github.com/se7enxweb/exponentialcms-vue/actions/workflows/live.yml/badge.svg)](https://github.com/se7enxweb/exponentialcms-vue/actions/workflows/live.yml)
+[![CI](https://github.com/se7enxweb/exponentialcms-vue/actions/workflows/ci.yml/badge.svg)](https://github.com/se7enxweb/exponentialcms-vue/actions/workflows/ci.yml) [![Live integration](https://github.com/se7enxweb/exponentialcms-vue/actions/workflows/live.yml/badge.svg)](https://github.com/se7enxweb/exponentialcms-vue/actions/workflows/live.yml) [![License: GPL-2.0-or-later OR LGPL-2.1-or-later OR MIT](https://img.shields.io/badge/license-GPL--2.0--or--later%20OR%20LGPL--2.1--or--later%20OR%20MIT-blue)](LICENSE)
 
 Vue 3 integration for the [Exponential CMS](https://github.com/se7enxweb/exponential): a plugin that gives the client
 to the app, a query composable that follows reactive variables, aborts the request before and drops stale answers,
@@ -146,4 +146,7 @@ More in [docs/security.md](docs/security.md).
 
 ## License
 
-GNU General Public License v2.0 or (at your option) any later version. Copyright (C) Exponential Foundation and 7x.
+Available under the GNU General Public License v2.0 or later, the GNU Lesser General Public License v2.1
+or later, or the MIT License, at your choice: `(GPL-2.0-or-later OR LGPL-2.1-or-later OR MIT)`.
+Copyright (c) 2026 7x (se7enx.com); Copyright (C) Exponential Foundation and 7x. See [LICENSE](LICENSE), [LICENSE-GPL-2.0-or-later](LICENSE-GPL-2.0-or-later),
+[LICENSE-LGPL-2.1-or-later](LICENSE-LGPL-2.1-or-later) and [LICENSE-MIT](LICENSE-MIT).
