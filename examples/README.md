@@ -15,7 +15,7 @@ npm ci && npm run build && npm run examples
 |---|---|---|
 | 01 | [plugin-and-ssr](01-plugin-and-ssr/) | `createExponential`, `useExponentialQuery` + `ready()` in async `setup()`, `ExpImage`, `ExpRichText`, `renderToString` |
 | 02 | [reactive-variables](02-reactive-variables/) | getter variables, aborts, dropped late answers, no duplicate sends, `effectScope` |
-| 03 | [enabled-refresh-errors](03-enabled-refresh-errors/) | `enabled`, `refresh()`, the `error` ref |
+| 03 | [enabled-refresh-errors](03-enabled-refresh-errors/) | `enabled`, `devtoolsLabel`, `refresh()`, the `error` ref |
 | 04 | [providing-clients](04-providing-clients/) | `provideExponential`, `useExponentialClient`, `EXPONENTIAL_CLIENT`, `QueryClient`, the missing-client error |
 | 05 | [rich-text](05-rich-text/) | every `ExpRichText` prop, `richTextNodes`, `RichTextRenderers`, `RichTextLinkProps`, unsafe links |
 | 06 | [images](06-images/) | every `ExpImage` prop, refusals |

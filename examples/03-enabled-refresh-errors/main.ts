@@ -1,7 +1,7 @@
 // enabled holds the request back; refresh() sends it again; error holds the client's typed error.
 import assert from 'node:assert/strict';
 import { effectScope, nextTick, ref } from 'vue';
-import { createClient, ExponentialGraphQLError } from '@exponentialcms/client';
+import { createClient, ExponentialGraphQLError, type Middleware } from '@exponentialcms/client';
 import { useExponentialQuery } from '@exponentialcms/vue';
 import { mockSite, show } from '../_mock/site.js';
 
@@ -12,13 +12,20 @@ const site = mockSite({
     Secret: () => ({ data: { node: null }, errors: [{ message: 'Not allowed', extensions: { code: 'FORBIDDEN' } }] }),
   },
 });
-const client = createClient({ url: 'https://cms.example.com', fetch: site.fetch, retry: false });
+// middleware sees the devtools label of each request as meta.component (the server never does)
+const labels: (string | undefined)[] = [];
+const recorder: Middleware = { onRequest: (context) => void labels.push(context.meta?.['component']) };
+const client = createClient({ url: 'https://cms.example.com', fetch: site.fetch, retry: false, middleware: [recorder] });
 const scope = effectScope();
 
 // 1. enabled: nothing until the route parameter is there
 const alias = ref<string | null>(null);
 const views1 = scope.run(() =>
-  useExponentialQuery<{ views: number }>('query Views { views }', () => ({ alias: alias.value }), { client, enabled: () => alias.value !== null }),
+  useExponentialQuery<{ views: number }>('query Views { views }', () => ({ alias: alias.value }), {
+    client,
+    enabled: () => alias.value !== null,
+    devtoolsLabel: 'ViewCounter',
+  }),
 );
 assert.ok(views1);
 await nextTick();
@@ -35,6 +42,8 @@ assert.equal(views1.data.value?.views, 1);
 // 2. refresh(): the same variables again
 await views1.refresh();
 assert.equal(views1.data.value?.views, 2);
+assert.deepEqual(labels, ['ViewCounter', 'ViewCounter']);
+assert.equal(site.requests[0]?.headers.get('meta'), null, 'the label is not sent');
 
 // 3. errors: the client's error in a ref, data kept as it was
 const secret = scope.run(() => useExponentialQuery('query Secret { node(id: 5) { name } }', undefined, { client }));

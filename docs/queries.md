@@ -110,6 +110,9 @@ const children = useExponentialQuery('query ($p: Int!) { children(parentId: $p) 
 
 **Several sites**: pass `options.client` per query, or `provideExponential()` per subtree.
 
+**Naming queries for the devtools**: `{ devtoolsLabel: 'ArticleList' }` groups the requests of this composable under
+that name in `@exponentialcms/devtools` (sent as `meta.component`, seen only by client middleware).
+
 ## Outside components
 
 ```ts

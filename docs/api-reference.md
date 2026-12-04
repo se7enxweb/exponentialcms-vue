@@ -239,6 +239,7 @@ interface ExponentialQueryOptions {
     client?: QueryClient;
     enabled?: MaybeRefOrGetter<boolean>;
     requestOptions?: Omit<RequestOptions, 'signal'>;
+    devtoolsLabel?: string;
 }
 ```
 
@@ -247,6 +248,7 @@ interface ExponentialQueryOptions {
 | `client?` | `QueryClient` |  | The client (default: the one of createExponential() or provideExponential()). |
 | `enabled?` | `MaybeRefOrGetter<boolean>` |  | false: no request until it turns true (a route parameter that is not there yet). Default true. |
 | `requestOptions?` | `Omit<RequestOptions, 'signal'>` |  | Options of each request (headers, operationName ...); the signal is the composable's own. |
+| `devtoolsLabel?` | `string` |  | The component the devtools show this query under: sent as `meta.component` of each request (added to `requestOptions.meta`), which only middleware sees, never the server. Default: none. `useExponentialQuery(doc, vars, { devtoolsLabel: 'ArticleList' })` |
 
 **Example**
 

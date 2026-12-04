@@ -61,6 +61,7 @@ none. Call it inside `setup()` (or inside `app.runWithContext()`).
 |---|---|---|---|
 | `client` | `QueryClient` | `useExponentialClient()` | a client for this query only; when given, the composable needs no provider (and can run outside a component) |
 | `enabled` | `MaybeRefOrGetter<boolean>` | `true` | while false: nothing is sent, the request on its way is aborted and its answer dropped, `refresh()` resolves at once |
+| `devtoolsLabel` | `string` | none | the component the devtools show this query under: added as `meta.component` to each request's `requestOptions.meta`; only client middleware sees it, never the server. Needs a client with `RequestOptions.meta`; an older client ignores it |
 | `requestOptions` | `Omit<RequestOptions, 'signal'>` | `{}` | passed to every `client.execute()`: `operationName`, `headers`, `allowPartial`, `method`, `mutation`; the signal is the composable's own |
 
 ### ExponentialQuery (the result)
