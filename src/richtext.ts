@@ -6,13 +6,43 @@
 import { defineComponent, h, Fragment, type PropType, type VNode, type VNodeChild } from 'vue';
 import { parseRichText, safeHref, type Block, type EmbedAttributes, type Inline, type LinkAttributes, type RichTextDocument } from '@exponentialcms/richtext';
 
-/** The props of a link element of yours (RouterLink, NuxtLink): href is already safe. */
+/**
+ * The props a `link` renderer of yours receives: `href` is already checked by `safeHref` (http, https, mailto, tel,
+ * a path or an anchor); `target` is set only for `_blank`, `title` only when the link has one.
+ *
+ * @example
+ * ```ts
+ * import { h, type VNodeChild } from 'vue';
+ * import type { RichTextLinkProps } from '@exponentialcms/vue';
+ *
+ * const link = (p: RichTextLinkProps, children: VNodeChild[]): VNodeChild =>
+ *   h('a', { href: p.href, class: 'prose-link', target: p.target, rel: p.target ? 'noopener' : undefined }, children);
+ * ```
+ */
 export interface RichTextLinkProps {
   href: string;
   target?: string;
   title?: string;
 }
 
+/**
+ * How `ExpRichText` and `richTextNodes()` render what only your app knows: internal links, links of your router,
+ * embedded objects, custom tags, and the heading level offset.
+ *
+ * @example
+ * ```ts
+ * import { h } from 'vue';
+ * import type { RichTextRenderers } from '@exponentialcms/vue';
+ *
+ * const renderers: RichTextRenderers = {
+ *   resolveLink: (l) => (l.nodeId ? `/node/${l.nodeId}` : undefined),
+ *   link: (p, children) => h('a', { href: p.href, 'data-router': '' }, children),
+ *   embed: (e, inline) => h(inline ? 'span' : 'figure', { 'data-object': e.objectId ?? '' }),
+ *   custom: (name, _attributes, children, inline) => h(inline ? 'span' : 'aside', { class: `tag-${name}` }, children),
+ *   headingOffset: 1,
+ * };
+ * ```
+ */
 export interface RichTextRenderers {
   /** The address of a link into the site (url_id, node_id, object_id); undefined: its href; null: no link. */
   resolveLink?: (attributes: LinkAttributes) => string | null | undefined;
@@ -101,21 +131,44 @@ function blocks(nodes: Block[], r: RichTextRenderers): VNodeChild[] {
 }
 
 /**
- * The VNodes of a rich text, for a render function of your own.
+ * The VNodes of a parsed rich text, for a render function of yours. `ExpRichText` uses it.
  *
- *   render() { return h('article', richTextNodes(parseRichText(this.xml), { resolveLink })); }
+ * @param document - A tree of `parseRichText()` (`@exponentialcms/richtext`).
+ * @param renderers - See {@link RichTextRenderers}.
+ *
+ * @example
+ * ```ts
+ * import { h } from 'vue';
+ * import { parseRichText } from '@exponentialcms/richtext';
+ * import { richTextNodes } from '@exponentialcms/vue';
+ *
+ * const xml = '<section><paragraph>Hello <strong>world</strong></paragraph></section>';
+ * const vnode = h('article', richTextNodes(parseRichText(xml), { headingOffset: 1 }));
+ * ```
  */
 export function richTextNodes(document: RichTextDocument, renderers: RichTextRenderers = {}): VNodeChild[] {
   return blocks(document.children, renderers);
 }
 
 /**
- * A rich text as Vue elements.
+ * A rich text (`ezxmltext`) as Vue elements, built with `h()` from the parsed tree: no HTML string is inserted
+ * (`v-html` is never needed), text stays text, and addresses keep a safe scheme only. Props: `xml` or `document`,
+ * `tag` (div, article, section, main, aside or span; default none, a fragment), `resolveLink`, `link`, `embed`,
+ * `custom`, `headingOffset`.
  *
- *   <ExpRichText :xml="node.body.xml" :resolve-link="(l) => (l.nodeId ? `/node/${l.nodeId}` : undefined)" />
+ * @example
+ * ```ts
+ * import { h } from 'vue';
+ * import { ExpRichText } from '@exponentialcms/vue';
  *
- * Give `xml` (the field xml of RichText) or `document` (a tree of parseRichText()); `tag` (div, article, section, main, aside or span) wraps the blocks in an
- * element (default: none, a fragment).
+ * const body = '<section><header>Intro</header><paragraph>See <link node_id="60">about us</link>.</paragraph></section>';
+ * const vnode = h(ExpRichText, {
+ *   xml: body,
+ *   tag: 'div',
+ *   headingOffset: 1,
+ *   resolveLink: (l: { nodeId?: number | null }) => (l.nodeId ? `/node/${l.nodeId}` : undefined),
+ * });
+ * ```
  */
 export const ExpRichText = defineComponent({
   name: 'ExpRichText',

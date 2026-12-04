@@ -4,12 +4,20 @@ import { defineComponent, h, type PropType, type VNode } from 'vue';
 import { imageAttributes, type ImageValueLike } from '@exponentialcms/client';
 
 /**
- * An image alias with width, height and a srcset of other aliases; renders nothing when the alias was not asked for
- * or its address is not safe (javascript:, data:).
+ * An `<img>` of one image alias, with width, height and a `srcset` of other aliases, built on `imageAttributes()` of
+ * the client. Renders nothing when the alias was not asked for or its address is not safe (`javascript:`, `data:`).
+ * Props: `image`, `alias` (required), `srcSetAliases`, `sizes`, `alt` (fallback), `loading` (`lazy` by default);
+ * `decoding="async"` is always set.
  *
- *   <ExpImage :image="node.image" alias="i1200" :src-set-aliases="['i480', 'i1200']" sizes="100vw" />
+ * @example
+ * ```ts
+ * import { h } from 'vue';
+ * import { ExpImage } from '@exponentialcms/vue';
  *
- * Ask for the variations in the query: `image { alt variations(aliases: ["i480", "i1200"]) { alias url width height } }`.
+ * // image { alt variations(aliases: ["i480", "i1200"]) { alias url width height } }
+ * const image = { alt: 'Harbour', variations: [{ alias: 'i480', url: '/i480.jpg', width: 480, height: 320 }, { alias: 'i1200', url: '/i1200.jpg', width: 1200, height: 800 }] };
+ * const vnode = h(ExpImage, { image, alias: 'i1200', srcSetAliases: ['i480', 'i1200'], sizes: '100vw' });
+ * ```
  */
 export const ExpImage = defineComponent({
   name: 'ExpImage',

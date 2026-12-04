@@ -48,38 +48,55 @@ const { data, pending, error } = useExponentialQuery<{ node: Page | null }>(
 </template>
 ```
 
-## API
+## Features
 
-| Export | What it does |
+- **A plugin and providers**: `app.use(createExponential(client))`; `provideExponential()` gives a part of the app
+  another siteaccess, site or set of credentials.
+- **A query composable** that follows reactive variables (a ref, a reactive object or a getter), aborts the request
+  before, drops late answers, never sends equal variables twice, and can wait (`enabled`); `data`, `error`,
+  `pending` and `cacheTags` as refs, `refresh()` and `ready()` for server rendering.
+- **Rich text as Vue elements**: `ExpRichText` builds VNodes from the parsed tree, never HTML strings; links keep a
+  safe scheme; your router links, embeds and custom tags plug in.
+- **Responsive images**: `ExpImage` renders one alias with width, height and a srcset; unsafe addresses render nothing.
+- **Plain render functions**: no SFC compiler; `@exponentialcms/nuxt` registers the components as they are.
+- **Typed** with `gql<Data, Variables>` of the client; ESM and CommonJS; no runtime dependencies.
+
+## Compatibility
+
+| | Supported | Tested in CI |
+|---|---|---|
+| Vue | 3.4 and later | 3.5 |
+| Node.js (SSR, tests) | 20, 22, 24 | yes |
+| Browsers, Vite, webpack, Bun, Deno | current versions | no (Vue's public API only) |
+| Nuxt | 3 | through `@exponentialcms/nuxt` |
+| Peers | `@exponentialcms/client` and `@exponentialcms/richtext` `^1.0.0` | yes |
+| Exponential | 6.0 and later, GraphQL API on | contract test and live job |
+
+## Documentation
+
+Start at **[docs/README.md](docs/README.md)**: reading paths for beginners, framework developers, operations and
+maintainers.
+
+| | |
 |---|---|
-| `createExponential(client)` | a Vue plugin (`app.use`) that provides the client to every component |
-| `provideExponential(client)` | provides a client to the components below (another siteaccess, another site) |
-| `useExponentialClient()` | the provided client; throws when there is none |
-| `EXPONENTIAL_CLIENT` | the injection key, for a test or a framework plugin that provides the client itself |
-| `useExponentialQuery(document, variables?, options?)` | `{ data, error, pending, cacheTags, refresh, ready }` refs; runs again when the variables (ref, reactive object or getter) change; options `client`, `enabled`, `requestOptions` |
-| `<ExpRichText>` | a rich text as VNodes: props `xml` or `document`, `resolveLink`, `link`, `embed`, `custom`, `headingOffset` (headings stay h1 to h6), `tag` (one of div, article, section, main, aside, span) |
-| `richTextNodes(document, renderers)` | the same VNodes for a render function of yours |
-| `<ExpImage>` | an `<img>` of one image alias with width, height and a srcset: props `image`, `alias`, `srcSetAliases`, `sizes`, `alt`, `loading` |
+| [Getting started](docs/getting-started.md), [Guide](docs/guide.md) | the first hour; the tour |
+| [Installation](docs/installation.md), [Configuration](docs/configuration.md) | set-up; every option and prop |
+| [API reference](docs/api-reference.md) | every export, generated from the source |
+| [Queries](docs/queries.md), [Rich text](docs/rich-text.md), [Images](docs/images.md), [Providing clients](docs/providing-clients.md) | deep dives |
+| [Authentication](docs/authentication.md), [Errors](docs/errors-and-retries.md), [Caching](docs/caching.md), [SSR, SSG, edge](docs/rendering-ssr-ssg-edge.md), [Languages](docs/i18n.md) | guides |
+| [Testing](docs/testing.md), [Security](docs/security.md), [Performance](docs/performance.md) | quality |
+| [Troubleshooting](docs/troubleshooting.md), [FAQ](docs/faq.md), [Glossary](docs/glossary.md), [Exponential background](docs/exponential-background.md) | help |
+| [Upgrading](docs/upgrading.md), [Maintainers](docs/maintainers.md) | policy and development |
+| [Examples](examples/README.md) | 8 runnable programs |
 
-## Nuxt
-
-The components and the composable are plain TypeScript with render functions (no SFC compiler), so
-`@exponentialcms/nuxt` can register `ExpRichText` and `ExpImage` as they are and only adds what Nuxt has on top:
-`useAsyncData` for server rendering without a second request in the browser, and the Nitro cache with its tag index.
-In a plain Vue SSR app (no Nuxt), `await useExponentialQuery(...).ready()` in an async `setup()` renders the answer on
-the server.
-
-## Security
+## Security in short
 
 - Values travel as GraphQL variables, never pasted into the document.
-- `ExpRichText` builds elements from the parsed tree: no HTML string is inserted (`v-html` is never needed), and links
-  keep a safe scheme only (`http`, `https`, `mailto`, `tel`, a path or an anchor). A `link` renderer of yours receives
-  the checked address.
-- `ExpImage` uses `imageAttributes()` of the client: a `javascript:` or `data:` address renders nothing.
+- `ExpRichText` never inserts HTML; links keep a safe scheme only.
+- `ExpImage` refuses `javascript:` and `data:` addresses.
 - In the browser, use an anonymous client or one that signs in as the visitor: an API key in a bundle is public.
-- A stale answer never overwrites a newer one, and unmounting a component aborts its request.
 
-More in [docs/guide.md](docs/guide.md).
+More in [docs/security.md](docs/security.md).
 
 ## License
 
