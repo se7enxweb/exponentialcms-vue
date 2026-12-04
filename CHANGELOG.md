@@ -2,6 +2,11 @@
 
 ## 1.0.0 (not released yet)
 
+- Added: `ExpRichText` and `richTextNodes()` take `links`, the field `links` of `RichText` in GraphQL (Exponential
+  6.0.15 and later): a link `resolveLink` does not resolve gets the address the server resolved with the reader's
+  rights (`hrefFromLinks` of `@exponentialcms/richtext`), so URL-table, node and object links work without a
+  resolver of yours.
+
 - Added: `useExponentialQuery(document, variables, { devtoolsLabel })` sends the label as `meta.component` of each
   request (next to `requestOptions.meta`), so `@exponentialcms/devtools` shows cache tags, schema hash and request id
   per component; it is never sent to the server. Default: none.

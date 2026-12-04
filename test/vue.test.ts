@@ -285,3 +285,27 @@ test('devtoolsLabel goes to each request as meta.component, next to requestOptio
     { headers: { 'X-A': '1' }, signal: true },
   ]);
 });
+
+test('ExpRichText and richTextNodes take link addresses from the links of the GraphQL answer', async () => {
+  const body = '<section><paragraph><link url_id="12">site</link> <link node_id="60" anchor_name="team">team</link> <link node_id="77">secret</link> <link object_id="9">bad</link></paragraph></section>';
+  // Vue's server renderer marks fragments with comments: left out for the comparison
+  const markup = async (vnode: Parameters<typeof renderToString>[0]): Promise<string> => (await renderToString(vnode)).replace(/<!--[[\]]-->/g, '');
+  const links = [
+    { urlId: 12, url: 'https://exponential.earth/', href: 'https://exponential.earth/', anchor: null },
+    { nodeId: 60, objectId: 59, href: 'https://example.com/news#team', anchor: 'team' },
+    { nodeId: 77, href: null },
+    { objectId: 9, href: 'javascript:alert(1)' },
+  ];
+  assert.equal(
+    await markup(h(ExpRichText, { xml: body, links })),
+    '<p><a href="https://exponential.earth/">site</a> <a href="https://example.com/news#team">team</a> secret bad</p>',
+  );
+  assert.equal(
+    await markup(h(ExpRichText, { xml: body, links, resolveLink: (l: { nodeId?: number }) => (l.nodeId === 60 ? '/news' : undefined) })),
+    '<p><a href="https://exponential.earth/">site</a> <a href="/news#team">team</a> secret bad</p>',
+    'resolveLink wins, undefined falls back to links',
+  );
+  assert.equal(await markup(h(ExpRichText, { xml: body })), '<p>site team secret bad</p>', 'no links, no resolver: text only');
+  const nodes = richTextNodes(parseRichText(body), { links });
+  assert.match(await renderToString(h('div', nodes)), /<a href="https:\/\/exponential.earth\/">site<\/a>/);
+});

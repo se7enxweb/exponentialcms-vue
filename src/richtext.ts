@@ -4,7 +4,7 @@
  */
 
 import { defineComponent, h, Fragment, type PropType, type VNode, type VNodeChild } from 'vue';
-import { parseRichText, safeHref, type Block, type EmbedAttributes, type Inline, type LinkAttributes, type RichTextDocument } from '@exponentialcms/richtext';
+import { hrefFromLinks, parseRichText, safeHref, type Block, type EmbedAttributes, type Inline, type LinkAttributes, type RichTextDocument, type RichTextLink } from '@exponentialcms/richtext';
 
 /**
  * The props a `link` renderer of yours receives: `href` is already checked by `safeHref` (http, https, mailto, tel,
@@ -44,8 +44,14 @@ export interface RichTextLinkProps {
  * ```
  */
 export interface RichTextRenderers {
-  /** The address of a link into the site (url_id, node_id, object_id); undefined: its href; null: no link. */
+  /** The address of a link into the site (url_id, node_id, object_id); undefined: `links`, then its href; null: no link. */
   resolveLink?: (attributes: LinkAttributes) => string | null | undefined;
+  /**
+   * The links of the field as the GraphQL API answers them (`body { xml links { urlId nodeId objectId href anchor } }`,
+   * Exponential 6.0.15 and later): a link `resolveLink` does not resolve takes the address the site links to from
+   * here (`hrefFromLinks` of `@exponentialcms/richtext`); `href: null` renders the text without a link.
+   */
+  links?: readonly RichTextLink[] | null | undefined;
   /** A link of yours (e.g. h(RouterLink, { to: props.href }, () => children)); default: <a>. */
   link?: (props: RichTextLinkProps, children: VNodeChild[]) => VNodeChild;
   /** An embedded object (an image, a video); default: nothing. */
@@ -75,7 +81,10 @@ function inline(nodes: Inline[], r: RichTextRenderers): VNodeChild[] {
         return node.name ? h('a', { id: node.name }) : null;
       case 'link': {
         const children = inline(node.children, r);
-        const resolved = r.resolveLink ? r.resolveLink(node.attributes) : undefined;
+        let resolved = r.resolveLink ? r.resolveLink(node.attributes) : undefined;
+        if (resolved === undefined) {
+          resolved = hrefFromLinks(node.attributes, r.links);
+        }
         const raw = resolved === undefined ? (node.attributes.href ?? null) : resolved;
         const href = safeHref(raw && node.attributes.anchor && !raw.includes('#') ? `${raw}#${node.attributes.anchor}` : raw);
         if (href === null) {
@@ -153,8 +162,8 @@ export function richTextNodes(document: RichTextDocument, renderers: RichTextRen
 /**
  * A rich text (`ezxmltext`) as Vue elements, built with `h()` from the parsed tree: no HTML string is inserted
  * (`v-html` is never needed), text stays text, and addresses keep a safe scheme only. Props: `xml` or `document`,
- * `tag` (div, article, section, main, aside or span; default none, a fragment), `resolveLink`, `link`, `embed`,
- * `custom`, `headingOffset`.
+ * `tag` (div, article, section, main, aside or span; default none, a fragment), `links` (the field `links` of
+ * RichText: the addresses the server resolved), `resolveLink`, `link`, `embed`, `custom`, `headingOffset`.
  *
  * @example
  * ```ts
@@ -164,6 +173,7 @@ export function richTextNodes(document: RichTextDocument, renderers: RichTextRen
  * const body = '<section><header>Intro</header><paragraph>See <link node_id="60">about us</link>.</paragraph></section>';
  * const vnode = h(ExpRichText, {
  *   xml: body,
+ *   links: [{ nodeId: 60, href: '/about-us' }],
  *   tag: 'div',
  *   headingOffset: 1,
  *   resolveLink: (l: { nodeId?: number | null }) => (l.nodeId ? `/node/${l.nodeId}` : undefined),
@@ -176,6 +186,7 @@ export const ExpRichText = defineComponent({
     xml: { type: String as PropType<string | null>, default: null },
     document: { type: Object as PropType<RichTextDocument | null>, default: null },
     tag: { type: String as PropType<string | null>, default: null },
+    links: { type: Array as PropType<RichTextRenderers['links']>, default: undefined },
     resolveLink: { type: Function as PropType<RichTextRenderers['resolveLink']>, default: undefined },
     link: { type: Function as PropType<RichTextRenderers['link']>, default: undefined },
     embed: { type: Function as PropType<RichTextRenderers['embed']>, default: undefined },
@@ -186,6 +197,7 @@ export const ExpRichText = defineComponent({
     return (): VNode => {
       const document = props.document ?? parseRichText(props.xml);
       const renderers: RichTextRenderers = { headingOffset: props.headingOffset };
+      if (props.links) renderers.links = props.links;
       if (props.resolveLink) renderers.resolveLink = props.resolveLink;
       if (props.link) renderers.link = props.link;
       if (props.embed) renderers.embed = props.embed;

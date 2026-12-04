@@ -45,7 +45,7 @@ watch([probe.data, probe.error], ([data, error]) => console.log({ data, error })
 |---|---|---|
 | `data.node` is `null` | wrong alias, other siteaccess, or not readable by this user | check the alias (no leading `/`), the client's `siteaccess`, the role *Anonymous* |
 | `ExpRichText` renders nothing | `xml` is `null` or empty, or the query did not ask for `body { xml }` | ask for `xml` of the field |
-| internal links render as plain text | links stored with `node_id`/`object_id` need `resolveLink` | pass `resolveLink` |
+| internal links render as plain text | links stored with `url_id`/`node_id`/`object_id` need `links` or `resolveLink` | ask for `links { urlId nodeId objectId href anchor }` next to `xml` and pass `:links`, or pass `resolveLink` |
 | a heading renders as `<div data-custom="...">` | the XML is not Exponential's stored format | pass the `xml` field as stored |
 | `ExpImage` renders nothing | the alias was not in `variations(aliases: ...)`, or its URL is not `http(s)` or a path | add the alias to the query |
 | a CORS error in the browser | the site does not allow your origin | `rest.ini [CorsSettings]` on the site |

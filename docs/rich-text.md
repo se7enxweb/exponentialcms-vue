@@ -45,7 +45,11 @@ Everything is a VNode built with `h()`; text from the XML is always a text node.
 ## Links
 
 1. `resolveLink(attributes)` runs first, when given. Its result: a string is the address; `null` means "no link,
-   just the text"; `undefined` means "use the stored `href`".
+   just the text"; `undefined` means "look further".
+   Then `links`, when given (the field `links` of `RichText` in GraphQL, Exponential 6.0.15 and later:
+   `body { xml links { urlId nodeId objectId href anchor } }`): the entry that names the link by `urlId`, `nodeId`,
+   `objectId` or a remote id gives the address the site itself links to; `href: null` (the reader may not read the
+   content) means "no link". Otherwise the stored `href`.
 2. A stored `anchor` is appended as `#anchor` when the address has no `#` yet.
 3. The address must pass `safeHref()`: `http:`, `https:`, `mailto:`, `tel:`, a path or `#anchor`. Otherwise the
    children render without a link.

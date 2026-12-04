@@ -84,7 +84,8 @@ none. Call it inside `setup()` (or inside `app.runWithContext()`).
 | `xml` | `string \| null` | `null` | the stored XML of an `ezxmltext` field (`body { xml }`); parsed with `parseRichText()` |
 | `document` | `RichTextDocument \| null` | `null` | a tree parsed already; wins over `xml` |
 | `tag` | `string \| null` | `null` (a fragment) | wraps the blocks in `div`, `article`, `section`, `main`, `aside` or `span`; any other value is ignored |
-| `resolveLink` | `(attributes: LinkAttributes) => string \| null \| undefined` | none | the address of a link into the site (`nodeId`, `objectId`, `urlId`); `undefined`: the stored `href`; `null`: text without a link |
+| `links` | `readonly RichTextLink[] \| null \| undefined` | none | the field `links` of `RichText` (`body { xml links { urlId nodeId objectId href anchor } }`, Exponential 6.0.15 and later): addresses of links into the site, resolved by the server with the reader's rights; used for a link `resolveLink` leaves `undefined` |
+| `resolveLink` | `(attributes: LinkAttributes) => string \| null \| undefined` | none | the address of a link into the site (`nodeId`, `objectId`, `urlId`); `undefined`: `links`, then the stored `href`; `null`: text without a link |
 | `link` | `(props: RichTextLinkProps, children: VNodeChild[]) => VNodeChild` | an `<a>` | your link element (RouterLink, NuxtLink); `props.href` is already safe |
 | `embed` | `(attributes: EmbedAttributes, inline: boolean) => VNodeChild` | nothing | an embedded object |
 | `custom` | `(name, attributes, children, inline) => VNodeChild` | `<div data-custom>` / `<span data-custom>` | a custom tag |

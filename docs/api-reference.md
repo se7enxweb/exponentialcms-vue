@@ -273,11 +273,11 @@ const page = useExponentialQuery('query Page { siteaccess { name } }', undefined
 
 A rich text (`ezxmltext`) as Vue elements, built with `h()` from the parsed tree: no HTML string is inserted
 (`v-html` is never needed), text stays text, and addresses keep a safe scheme only. Props: `xml` or `document`,
-`tag` (div, article, section, main, aside or span; default none, a fragment), `resolveLink`, `link`, `embed`,
-`custom`, `headingOffset`.
+`tag` (div, article, section, main, aside or span; default none, a fragment), `links` (the field `links` of
+RichText: the addresses the server resolved), `resolveLink`, `link`, `embed`, `custom`, `headingOffset`.
 
 ```ts declaration
-const ExpRichText: DefineComponent<ExtractPropTypes<{ xml: { type: PropType<string | null>; default: null; }; document: { type: PropType<RichTextDocument | null>; default: null; }; tag: { type: PropType<string | null>; default: null; }; ... 4 more ...; headingOffset: { ...; }; }>, ... 18 more ..., any>;
+const ExpRichText: DefineComponent<ExtractPropTypes<{ xml: { type: PropType<string | null>; default: null; }; document: { type: PropType<RichTextDocument | null>; default: null; }; tag: { type: PropType<string | null>; default: null; }; ... 5 more ...; headingOffset: { ...; }; }>, ... 18 more ..., any>;
 ```
 
 **Example**
@@ -289,6 +289,7 @@ import { ExpRichText } from '@exponentialcms/vue';
 const body = '<section><header>Intro</header><paragraph>See <link node_id="60">about us</link>.</paragraph></section>';
 const vnode = h(ExpRichText, {
   xml: body,
+  links: [{ nodeId: 60, href: '/about-us' }],
   tag: 'div',
   headingOffset: 1,
   resolveLink: (l: { nodeId?: number | null }) => (l.nodeId ? `/node/${l.nodeId}` : undefined),
@@ -362,6 +363,7 @@ embedded objects, custom tags, and the heading level offset.
 ```ts declaration
 interface RichTextRenderers {
     resolveLink?: (attributes: LinkAttributes) => string | null | undefined;
+    links?: readonly RichTextLink[] | null | undefined;
     link?: (props: RichTextLinkProps, children: VNodeChild[]) => VNodeChild;
     embed?: (attributes: EmbedAttributes, inline: boolean) => VNodeChild;
     custom?: (name: string, attributes: Record<string, string>, children: VNodeChild[], inline: boolean) => VNodeChild;
@@ -371,7 +373,8 @@ interface RichTextRenderers {
 
 | Member | Type | Default | Description |
 |---|---|---|---|
-| `resolveLink?` | `(attributes: LinkAttributes) => string \| null \| undefined` |  | The address of a link into the site (url_id, node_id, object_id); undefined: its href; null: no link. |
+| `resolveLink?` | `(attributes: LinkAttributes) => string \| null \| undefined` |  | The address of a link into the site (url_id, node_id, object_id); undefined: `links`, then its href; null: no link. |
+| `links?` | `readonly RichTextLink[] \| null \| undefined` |  | The links of the field as the GraphQL API answers them (`body { xml links { urlId nodeId objectId href anchor } }`, Exponential 6.0.15 and later): a link `resolveLink` does not resolve takes the address the site links to from here (`hrefFromLinks` of `@exponentialcms/richtext`); `href: null` renders the text without a link. |
 | `link?` | `(props: RichTextLinkProps, children: VNodeChild[]) => VNodeChild` |  | A link of yours (e.g. h(RouterLink, { to: props.href }, () => children)); default: <a>. |
 | `embed?` | `(attributes: EmbedAttributes, inline: boolean) => VNodeChild` |  | An embedded object (an image, a video); default: nothing. |
 | `custom?` | `(name: string, attributes: Record<string, string>, children: VNodeChild[], inline: boolean) => VNodeChild` |  | A custom tag; default: <div data-custom> or <span data-custom> with its content. |

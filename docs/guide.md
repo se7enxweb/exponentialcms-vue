@@ -59,8 +59,9 @@ Deep page: [queries.md](queries.md).
 <ExpRichText :xml="node.body.xml" :resolve-link="resolveLink" :heading-offset="1" tag="div" />
 ```
 
-Every node is built with `h()`, text stays text, addresses keep a safe scheme. `resolveLink`, `link`, `embed` and
-`custom` plug in your app. Deep page: [rich-text.md](rich-text.md).
+Every node is built with `h()`, text stays text, addresses keep a safe scheme. `links` (the field `links` of
+`RichText`, the addresses the server resolved for links into the site), `resolveLink`, `link`, `embed` and `custom`
+plug in your app. Deep page: [rich-text.md](rich-text.md).
 
 ## Images
 
