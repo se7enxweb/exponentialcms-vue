@@ -15,6 +15,21 @@ export interface ExponentialQueryOptions {
   enabled?: MaybeRefOrGetter<boolean>;
   /** Options of each request (headers, operationName ...); the signal is the composable's own. */
   requestOptions?: Omit<RequestOptions, 'signal'>;
+  /**
+   * The component the devtools show this query under: sent as `meta.component` of each request (added to
+   * `requestOptions.meta`), which only middleware sees, never the server. Default: none.
+   * `useExponentialQuery(doc, vars, { devtoolsLabel: 'ArticleList' })`
+   */
+  devtoolsLabel?: string;
+}
+
+/** The options of each request: requestOptions, with the devtools label as meta.component. */
+function requestOptionsOf(options: ExponentialQueryOptions): Omit<RequestOptions, 'signal'> {
+  // meta is read structurally: a client from before RequestOptions.meta simply has none
+  const base = options.requestOptions as (Omit<RequestOptions, 'signal'> & { meta?: Record<string, string> }) | undefined;
+  const label = options.devtoolsLabel;
+  const meta = label ? { ...base?.meta, component: label } : base?.meta;
+  return { ...base, ...(meta ? { meta } : {}) };
 }
 
 export interface ExponentialQuery<TData> {
@@ -57,6 +72,7 @@ export function useExponentialQuery<TData = unknown, TVariables extends Record<s
   let controller: AbortController | null = null;
   let sequence = 0;
   let current: Promise<void> = Promise.resolve();
+  const requestOptions = requestOptionsOf(options);
 
   const run = (vars: TVariables | undefined): Promise<void> => {
     controller?.abort();
@@ -67,7 +83,7 @@ export function useExponentialQuery<TData = unknown, TVariables extends Record<s
     error.value = undefined;
     current = (async () => {
       try {
-        const result = await client.execute<TData, TVariables>(document, vars, { ...options.requestOptions, signal: own.signal });
+        const result = await client.execute<TData, TVariables>(document, vars, { ...requestOptions, signal: own.signal });
         if (id === sequence) {
           data.value = result.data;
           cacheTags.value = result.cacheTags;

@@ -257,3 +257,31 @@ test('ExpRichText wraps only in allowed elements and keeps headings h1 to h6', a
   assert.match(await renderToString(h(ExpRichText, { xml, headingOffset: -9 })), /<h1>T<\/h1>/);
   assert.match(await renderToString(h(ExpRichText, { xml, headingOffset: 1.7 })), /<h2>T<\/h2>/);
 });
+
+test('devtoolsLabel goes to each request as meta.component, next to requestOptions; no label, no meta', async () => {
+  const seen: unknown[] = [];
+  const client: QueryClient = {
+    execute: async <TData>(_document: string, _variables?: Record<string, unknown>, options?: RequestOptions) => {
+      const { signal, ...rest } = options ?? {};
+      seen.push({ ...rest, signal: signal instanceof AbortSignal });
+      return { data: {} as TData, cacheTags: [] } as unknown as ClientResult<TData>;
+    },
+  } as QueryClient;
+  const scope = effectScope();
+  scope.run(() => {
+    useExponentialQuery('{ a }', undefined, { client, devtoolsLabel: 'ArticleList' });
+    useExponentialQuery('{ a }', undefined, {
+      client,
+      devtoolsLabel: 'Menu',
+      requestOptions: { operationName: 'A', meta: { label: 'top', component: 'replaced' } } as Omit<RequestOptions, 'signal'>,
+    });
+    useExponentialQuery('{ a }', undefined, { client, requestOptions: { headers: { 'X-A': '1' } } });
+  });
+  await settle();
+  scope.stop();
+  assert.deepEqual(seen, [
+    { meta: { component: 'ArticleList' }, signal: true },
+    { operationName: 'A', meta: { label: 'top', component: 'Menu' }, signal: true },
+    { headers: { 'X-A': '1' }, signal: true },
+  ]);
+});

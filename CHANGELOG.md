@@ -2,6 +2,9 @@
 
 ## 1.0.0 (not released yet)
 
+- Added: `useExponentialQuery(document, variables, { devtoolsLabel })` sends the label as `meta.component` of each
+  request (next to `requestOptions.meta`), so `@exponentialcms/devtools` shows cache tags, schema hash and request id
+  per component; it is never sent to the server. Default: none.
 - Added: `createExponential()`, `provideExponential()`, `useExponentialClient()` and `EXPONENTIAL_CLIENT`: the client
   of the app through Vue's provide and inject.
 - Added: `useExponentialQuery()`: data, error, pending and cache tags as refs, sent again when reactive variables
