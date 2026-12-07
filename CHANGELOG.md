@@ -5,6 +5,9 @@
 The first release on npm. The GitHub tag v1.0.0 marks an earlier state of this work and was never published
 to npm; everything since the start of the package is listed here.
 
+- Updated: README to the common structure of the packages (install with peers, quick start, API reference,
+  configuration tables of the composable and both components, errors, runtime compatibility that names only what CI
+  runs, security, related packages); Exponential 6.0.15 or later (main) is the version it needs.
 - Updated: The license expression is `MIT OR LGPL-2.1-or-later OR GPL-2.0-or-later`, in that order everywhere.
   LICENSING.md explains the choice, the texts are in the root (LICENSE-*) and in LICENSES/ with REUSE.toml, so
   GitHub and npm both detect the licenses.
