@@ -1,6 +1,6 @@
 {
   "name": "@exponentialcms/vue",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Vue 3 integration for the Exponential CMS: a plugin that provides the client, a query composable that follows reactive variables and drops stale answers, and rich text and image components built with render functions.",
   "keywords": [
     "exponential",
