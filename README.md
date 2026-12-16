@@ -9,9 +9,6 @@ dependencies.
 
 ## Install
 
-> Not on npm yet: the first release is being prepared. Until then install it from GitHub:
-> `npm i github:se7enxweb/exponentialcms-vue` (and the same for `exponentialcms-client` and `exponentialcms-richtext`).
-
 ```sh
 npm i @exponentialcms/vue @exponentialcms/client @exponentialcms/richtext vue
 ```
